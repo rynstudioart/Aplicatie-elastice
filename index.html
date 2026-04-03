@@ -2,18 +2,24 @@
 <html lang="ro">
 <head>
 <meta charset="UTF-8">
-<title>Calendar zilnic</title>
+<title>Calendar activități</title>
 
 <style>
+
 body{
-    font-family: Arial;
+    font-family:Arial;
     background:#f2f2f2;
-    text-align:center;
+}
+
+.container{
+    display:flex;
+    gap:20px;
+    width:700px;
+    margin:50px auto;
 }
 
 .calendar{
-    width:320px;
-    margin:auto;
+    width:300px;
     background:white;
     padding:20px;
     border-radius:10px;
@@ -30,43 +36,60 @@ body{
     padding:10px;
     background:#eaeaea;
     border-radius:5px;
+    cursor:pointer;
+    text-align:center;
+}
+
+.day:hover{
+    background:#d0d0d0;
+}
+
+.selected{
+    background:#2196F3;
+    color:white;
 }
 
 .today{
     background:#4CAF50;
     color:white;
-    font-weight:bold;
 }
 
 .schedule{
-    margin-top:20px;
-    text-align:left;
+    flex:1;
+    background:white;
+    padding:20px;
+    border-radius:10px;
+    box-shadow:0 0 10px rgba(0,0,0,0.2);
 }
 
 .schedule label{
     display:block;
-    margin:8px 0;
-    font-size:16px;
+    font-size:18px;
+    margin:12px 0;
 }
+
 </style>
 </head>
 
 <body>
 
+<div class="container">
+
 <div class="calendar">
-
-<h2 id="monthYear"></h2>
-
+<h3 id="monthYear"></h3>
 <div class="days" id="days"></div>
+</div>
 
-<div class="schedule" id="todaySchedule"></div>
+<div class="schedule" id="schedule">
+<h3>Selectează o zi</h3>
+</div>
 
 </div>
 
 <script>
 
 const daysContainer = document.getElementById("days");
-const schedule = document.getElementById("todaySchedule");
+const schedule = document.getElementById("schedule");
 const monthYear = document.getElementById("monthYear");
 
 const today = new Date();
@@ -83,47 +106,59 @@ monthYear.innerText = months[month] + " " + year;
 
 const daysInMonth = new Date(year, month + 1, 0).getDate();
 
-const tasks = ["Dimineata","Pranz","Dupa-masa","Seara","Noapte"];
+const tasks = ["Dimineață","Prânz","După-masă","Seară","Noapte"];
+
+function loadTasks(dateKey){
+
+schedule.innerHTML = "<h3>Activități</h3>";
+
+tasks.forEach((task,index)=>{
+
+    const id = dateKey+"_"+index;
+    const saved = localStorage.getItem(id) === "true";
+
+    const label = document.createElement("label");
+
+    label.innerHTML = `
+    <input type="checkbox" ${saved ? "checked" : ""}>
+    ${task}
+    `;
+
+    const checkbox = label.querySelector("input");
+
+    checkbox.addEventListener("change",()=>{
+        localStorage.setItem(id, checkbox.checked);
+    });
+
+    schedule.appendChild(label);
+
+});
+
+}
 
 for(let i=1;i<=daysInMonth;i++){
 
-    let day = document.createElement("div");
-    day.classList.add("day");
-    day.innerText = i;
+const day=document.createElement("div");
+day.classList.add("day");
+day.innerText=i;
 
-    if(i === todayDate){
-        day.classList.add("today");
+if(i===todayDate){
+day.classList.add("today");
+}
 
-        schedule.innerHTML = `<h3>Program azi</h3>`;
+const dateKey = year+"-"+(month+1)+"-"+i;
 
-        tasks.forEach(task => {
+day.addEventListener("click",()=>{
 
-            const id = "task_" + task;
-            const saved = localStorage.getItem(id) === "true";
+document.querySelectorAll(".day").forEach(d=>d.classList.remove("selected"));
+day.classList.add("selected");
 
-            const label = document.createElement("label");
+loadTasks(dateKey);
 
-            label.innerHTML = `
-            <input type="checkbox" id="${id}" ${saved ? "checked" : ""}>
-            ${task}
-            `;
+});
 
-            schedule.appendChild(label);
+daysContainer.appendChild(day);
 
-            setTimeout(()=>{
-                const checkbox = document.getElementById(id);
-
-                checkbox.addEventListener("change",()=>{
-                    localStorage.setItem(id, checkbox.checked);
-                });
-
-            },0);
-
-        });
-
-    }
-
-    daysContainer.appendChild(day);
 }
 
 </script>
