@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<title>Calendar zilnic</title>
+
+<style>
+body{
+    font-family: Arial;
+    background:#f2f2f2;
+    text-align:center;
+}
+
+.calendar{
+    width:320px;
+    margin:auto;
+    background:white;
+    padding:20px;
+    border-radius:10px;
+    box-shadow:0 0 10px rgba(0,0,0,0.2);
+}
+
+.days{
+    display:grid;
+    grid-template-columns:repeat(7,1fr);
+    gap:5px;
+}
+
+.day{
+    padding:10px;
+    background:#eaeaea;
+    border-radius:5px;
+}
+
+.today{
+    background:#4CAF50;
+    color:white;
+    font-weight:bold;
+}
+
+.schedule{
+    margin-top:20px;
+    text-align:left;
+}
+
+.schedule label{
+    display:block;
+    margin:8px 0;
+    font-size:16px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="calendar">
+
+<h2 id="monthYear"></h2>
+
+<div class="days" id="days"></div>
+
+<div class="schedule" id="todaySchedule"></div>
+
+</div>
+
+<script>
+
+const daysContainer = document.getElementById("days");
+const schedule = document.getElementById("todaySchedule");
+const monthYear = document.getElementById("monthYear");
+
+const today = new Date();
+const year = today.getFullYear();
+const month = today.getMonth();
+const todayDate = today.getDate();
+
+const months = [
+"Ianuarie","Februarie","Martie","Aprilie","Mai","Iunie",
+"Iulie","August","Septembrie","Octombrie","Noiembrie","Decembrie"
+];
+
+monthYear.innerText = months[month] + " " + year;
+
+const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+const tasks = ["Dimineata","Pranz","Dupa-masa","Seara","Noapte"];
+
+for(let i=1;i<=daysInMonth;i++){
+
+    let day = document.createElement("div");
+    day.classList.add("day");
+    day.innerText = i;
+
+    if(i === todayDate){
+        day.classList.add("today");
+
+        schedule.innerHTML = `<h3>Program azi</h3>`;
+
+        tasks.forEach(task => {
+
+            const id = "task_" + task;
+            const saved = localStorage.getItem(id) === "true";
+
+            const label = document.createElement("label");
+
+            label.innerHTML = `
+            <input type="checkbox" id="${id}" ${saved ? "checked" : ""}>
+            ${task}
+            `;
+
+            schedule.appendChild(label);
+
+            setTimeout(()=>{
+                const checkbox = document.getElementById(id);
+
+                checkbox.addEventListener("change",()=>{
+                    localStorage.setItem(id, checkbox.checked);
+                });
+
+            },0);
+
+        });
+
+    }
+
+    daysContainer.appendChild(day);
+}
+
+</script>
+
+</body>
+</html>
